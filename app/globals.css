@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --font-barlow-condensed: "Barlow Condensed";
+  --font-inter: "Inter";
+  --font-plex-mono: "IBM Plex Mono";
+}
+
 @layer base {
   html {
     background: theme("colors.bg.0");
