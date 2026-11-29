@@ -1,33 +1,20 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Barlow_Condensed, Inter, IBM_Plex_Mono } from "next/font/google";
+import "@fontsource/barlow-condensed/500.css";
+import "@fontsource/barlow-condensed/600.css";
+import "@fontsource/barlow-condensed/700.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 import { BASE_OPEN_GRAPH } from "@/lib/seo";
 import { LeadEventTracker } from "@/components/analytics/LeadEventTracker";
 
 const GTM_ID = "GTM-P7F6FKQX";
-
-const barlowCondensed = Barlow_Condensed({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-barlow-condensed",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-plex-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -47,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${barlowCondensed.variable} ${inter.variable} ${plexMono.variable}`}>
+    <html lang="en">
       <body className="font-sans antialiased">
         <noscript>
           <iframe
