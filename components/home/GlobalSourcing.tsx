@@ -1,4 +1,5 @@
 import { WorldMap } from "@/components/home/WorldMap";
+import Link from "next/link";
 
 // Real regions the map already routes to (components/home/WorldMap.tsx) —
 // kept in sync manually since the map's region set is deliberately broader
@@ -28,6 +29,9 @@ export function GlobalSourcing() {
                 </span>
               ))}
             </div>
+            <Link href="/export" className="btn btn-primary mt-8 inline-flex">
+              Export Parts Worldwide
+            </Link>
           </div>
           <div className="relative">
             <div className="hidden min-[901px]:block">

@@ -5,7 +5,7 @@ import { CheckIcon } from "@/components/ui/Icons";
 import { HONEYPOT_FIELD } from "@/lib/rfq/spam-guard";
 import { pushLeadEvent } from "@/components/analytics/LeadEventTracker";
 
-export type RfqVariant = "product" | "sourcing" | "contact" | "search-no-result" | "machinery";
+export type RfqVariant = "product" | "sourcing" | "contact" | "search-no-result" | "machinery" | "export";
 
 const SOURCE_BY_VARIANT: Record<RfqVariant, string> = {
   product: "product_page",
@@ -13,6 +13,7 @@ const SOURCE_BY_VARIANT: Record<RfqVariant, string> = {
   contact: "contact",
   "search-no-result": "search_no_result",
   machinery: "machinery",
+  export: "sourcing_request",
 };
 
 const PART_NUMBER_LABEL: Record<RfqVariant, string> = {
@@ -21,6 +22,7 @@ const PART_NUMBER_LABEL: Record<RfqVariant, string> = {
   contact: "Part Number or Equipment Details (optional)",
   "search-no-result": "Part Number",
   machinery: "Machine / Model",
+  export: "Part Number or Equipment Details",
 };
 
 const MESSAGE_LABEL: Record<RfqVariant, string> = {
@@ -29,6 +31,7 @@ const MESSAGE_LABEL: Record<RfqVariant, string> = {
   contact: "Message",
   "search-no-result": "Message",
   machinery: "Requirements",
+  export: "Export Requirements",
 };
 
 interface RfqFormProps {
@@ -52,7 +55,7 @@ export function RfqForm({
 }: RfqFormProps) {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const showExtendedFields = variant === "sourcing" || variant === "machinery";
+  const showExtendedFields = variant === "sourcing" || variant === "machinery" || variant === "export";
   const startedAtRef = useRef<number | null>(null);
   const interactedRef = useRef(false);
 
@@ -71,6 +74,8 @@ export function RfqForm({
 
     const form = e.currentTarget;
     const data = new FormData(form);
+    const message = String(data.get("message") ?? "");
+    const supplyPreference = variant === "export" ? String(data.get("supplyPreference") ?? "") : "";
     const payload = {
       name: String(data.get("name") ?? ""),
       company: String(data.get("company") ?? ""),
@@ -81,7 +86,10 @@ export function RfqForm({
       brand: String(data.get("brand") ?? ""),
       partNumber: String(data.get("partNumber") ?? ""),
       quantity: String(data.get("quantity") ?? ""),
-      message: String(data.get("message") ?? ""),
+      message:
+        variant === "export" && supplyPreference
+          ? [`Preferred supply: ${supplyPreference}`, message].filter(Boolean).join("\n\n")
+          : message,
       source: SOURCE_BY_VARIANT[variant],
       startedAt: startedAtRef.current,
       interacted: interactedRef.current,
@@ -189,10 +197,27 @@ export function RfqForm({
             <input name="quantity" type="text" placeholder="e.g. 2 units" className={inputClass} />
           </label>
           <label className="flex flex-col gap-2">
-            <span className={labelClass}>Country</span>
-            <input name="country" type="text" placeholder="Destination country" className={inputClass} />
+            <span className={labelClass}>{variant === "export" ? "Destination Country" : "Country"}</span>
+            <input
+              name="country"
+              type="text"
+              required={variant === "export"}
+              placeholder="e.g. Kenya"
+              className={inputClass}
+            />
           </label>
         </div>
+      ) : null}
+
+      {variant === "export" ? (
+        <label className="flex flex-col gap-2">
+          <span className={labelClass}>Preferred Supply</span>
+          <select name="supplyPreference" defaultValue="Please quote available options" className={inputClass}>
+            <option>Please quote available options</option>
+            <option>Genuine OEM</option>
+            <option>Aftermarket</option>
+          </select>
+        </label>
       ) : null}
 
       <div className="grid grid-cols-1 gap-5 min-[601px]:grid-cols-2">
@@ -230,11 +255,13 @@ export function RfqForm({
           rows={4}
           defaultValue={prefillMessage}
           placeholder={
-            showExtendedFields
-              ? variant === "machinery"
-                ? "Year range, hours / mileage, new or used, budget, destination — anything that helps us find the right machine."
-                : "Machine/model, application, urgency, or destination — anything that helps us source the right part."
-              : "Quantity, urgency, destination country"
+            variant === "export"
+              ? "Part application, destination port, air or sea freight preference, Incoterms, or other export requirements."
+              : showExtendedFields
+                ? variant === "machinery"
+                  ? "Year range, hours / mileage, new or used, budget, destination — anything that helps us find the right machine."
+                  : "Machine/model, application, urgency, or destination — anything that helps us source the right part."
+                : "Quantity, urgency, destination country"
           }
           className={inputClass}
         />
